@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartAttend | Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="layout">
+
+        <aside class="sidebar">
+            <h2 class="logo">SmartAttend<span>.</span></h2>
+            <p class="side-label">MAIN MENU</p>
+
+            <a href="{{ url_for('index') }}" class="nav-link active">Dashboard</a>
+            <a href="{{ url_for('students') }}" class="nav-link">Students</a>
+            <a href="{{ url_for('attendance') }}" class="nav-link">Attendance</a>
+
+            <div class="sidebar-bottom">
+                <p>Automated Attendance System</p>
+                <small>Student Management Portal</small>
+            </div>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <p class="welcome">WELCOME BACK</p>
+                    <h1>Dashboard</h1>
+                </div>
+                <div class="admin-badge">Admin</div>
+            </header>
+
+            <section class="hero">
+                <div>
+                    <p class="hero-tag">SMART ATTENDANCE MANAGEMENT</p>
+                    <h2>Manage Attendance<br>Smarter and Faster.</h2>
+                    <p>Monitor students and manage daily attendance from one place.</p>
+                    <a href="{{ url_for('attendance') }}" class="primary-btn">
+                        Mark Attendance
+                    </a>
+                </div>
+                <div class="hero-icon">✓</div>
+            </section>
+
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <p>Total Students</p>
+                    <h2>{{ total_students }}</h2>
+                    <span>Registered students</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Today's Attendance</p>
+                    <h2>{{ today_attendance }}</h2>
+                    <span>Present today</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>System Status</p>
+                    <h2 class="status-text">Active</h2>
+                    <span>Local prototype</span>
+                </div>
+
+            </section>
+
+            <section class="table-section">
+                <div class="section-heading">
+                    <div>
+                        <p class="welcome">ATTENDANCE OVERVIEW</p>
+                        <h2>Recent Attendance</h2>
+                    </div>
+                    <a href="{{ url_for('attendance') }}" class="view-link">
+                        View All
+                    </a>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student Name</th>
+                                <th>Roll Number</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for record in recent_records %}
+                            <tr>
+                                <td>{{ record.name }}</td>
+                                <td>{{ record.roll_no }}</td>
+                                <td>{{ record.attendance_date }}</td>
+                                <td>
+                                    {% if record.status == 'Present' %}
+
+    <span class="present-badge">
+        Present
+    </span>
+
+{% elif record.status == 'Absent' %}
+
+    <span class="absent-badge">
+        Absent
+    </span>
+
+{% else %}
+
+    <span class="pending-badge">
+        Not Marked
+    </span>
+
+{% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="empty-state">
+                                    No attendance records yet.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <footer>
+                SmartAttend © 2026 | Automated Attendance Management System
+            </footer>
+
+        </main>
+    </div>
+
+</body>
+</html>

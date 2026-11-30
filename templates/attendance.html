@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartAttend | Attendance</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <h2 class="logo">SmartAttend<span>.</span></h2>
+
+        <p class="side-label">MAIN MENU</p>
+
+        <a href="{{ url_for('index') }}" class="nav-link">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('students') }}" class="nav-link">
+            Students
+        </a>
+
+        <a href="{{ url_for('attendance') }}" class="nav-link active">
+            Attendance
+        </a>
+
+        <div class="sidebar-bottom">
+            <p>Automated Attendance System</p>
+            <small>Student Management Portal</small>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="welcome">ATTENDANCE MANAGEMENT</p>
+                <h1>Daily Attendance</h1>
+            </div>
+
+            <div class="admin-badge">Admin</div>
+        </header>
+
+
+        <!-- PAGE INTRODUCTION -->
+        <section class="page-intro">
+
+            <h2>Manage Student Attendance</h2>
+
+            <p>
+                Select a date and manage student attendance records.
+            </p>
+
+            <form method="GET"
+                  action="{{ url_for('attendance') }}"
+                  class="date-filter">
+
+                <div>
+                    <label for="attendance-date">
+                        Select Attendance Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="attendance-date"
+                        name="date"
+                        value="{{ selected_date }}"
+                        max="{{ today }}"
+                        required>
+                </div>
+
+                <button type="submit" class="primary-btn">
+                    View Records
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="flash-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+
+        <!-- ATTENDANCE STATISTICS -->
+        <section class="attendance-stats">
+
+            <div class="attendance-card">
+                <p>Present Students</p>
+                <h2 class="present-number">
+                    {{ present_count }}
+                </h2>
+            </div>
+
+            <div class="attendance-card">
+                <p>Absent Students</p>
+                <h2 class="absent-number">
+                    {{ absent_count }}
+                </h2>
+            </div>
+
+            <div class="attendance-card">
+                <p>Not Marked</p>
+                <h2 class="pending-number">
+                    {{ pending_count }}
+                </h2>
+            </div>
+
+        </section>
+
+
+        <!-- STUDENT ATTENDANCE TABLE -->
+        <section class="table-section">
+
+            <div class="section-heading">
+
+                <div>
+                    <p class="welcome">DAILY ATTENDANCE REPORT</p>
+                    <h2>Student Attendance List</h2>
+                </div>
+
+                <span class="count-badge">
+                    {{ students|length }} Students
+                </span>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Student Name</th>
+                            <th>Roll Number</th>
+                            <th>Current Status</th>
+                            <th>Update Attendance</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for student in students %}
+
+                        <tr>
+
+                            <td>{{ student.id }}</td>
+
+                            <td>{{ student.name }}</td>
+
+                            <td>{{ student.roll_no }}</td>
+
+
+                            <!-- CURRENT STATUS -->
+                            <td>
+
+                                {% if student.status == 'Present' %}
+
+                                    <span class="present-badge">
+                                        Present
+                                    </span>
+
+                                {% elif student.status == 'Absent' %}
+
+                                    <span class="absent-badge">
+                                        Absent
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="pending-badge">
+                                        Not Marked
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- UPDATE STATUS -->
+                            <td>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('mark_attendance', student_id=student.id) }}"
+                                    class="status-form">
+
+                                    <input
+                                        type="hidden"
+                                        name="attendance_date"
+                                        value="{{ selected_date }}">
+
+                                    <select
+                                        name="status"
+                                        class="status-select"
+                                        required>
+
+                                        <option value="" disabled
+                                            {% if not student.status %}selected{% endif %}>
+                                            Select status
+                                        </option>
+
+                                        <option value="Present"
+                                            {% if student.status == 'Present' %}selected{% endif %}>
+                                            Present
+                                        </option>
+
+                                        <option value="Absent"
+                                            {% if student.status == 'Absent' %}selected{% endif %}>
+                                            Absent
+                                        </option>
+
+                                    </select>
+
+                                    <button type="submit" class="status-button">
+                                        Save
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                No students registered.
+                                Please register students first.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- INFORMATION -->
+        <div class="info-card">
+
+            <h3>Attendance Information</h3>
+
+            <p>
+                Select an earlier date to view or update attendance.
+            </p>
+
+            <p>
+                Each student can have only one attendance record per day.
+            </p>
+
+            <p>
+                Unmarked students are not automatically considered absent.
+            </p>
+
+        </div>
+
+
+        <footer>
+            SmartAttend © 2026 | Attendance Management System
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartAttend | Students</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2 class="logo">SmartAttend<span>.</span></h2>
+        <p class="side-label">MAIN MENU</p>
+
+        <a href="{{ url_for('index') }}" class="nav-link">Dashboard</a>
+        <a href="{{ url_for('students') }}" class="nav-link active">Students</a>
+        <a href="{{ url_for('attendance') }}" class="nav-link">Attendance</a>
+
+        <div class="sidebar-bottom">
+            <p>Automated Attendance System</p>
+            <small>Student Management Portal</small>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="welcome">STUDENT MANAGEMENT</p>
+                <h1>Students</h1>
+            </div>
+            <div class="admin-badge">Admin</div>
+        </header>
+
+        <section class="page-intro">
+            <h2>Manage Students</h2>
+            <p>Register students, search records and monitor attendance performance.</p>
+        </section>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="flash-message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- Student Registration -->
+        <section class="form-section">
+
+            <h2>Register New Student</h2>
+
+            <form method="POST" action="{{ url_for('students') }}">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Student Name</label>
+                        <input type="text"
+                               name="name"
+                               placeholder="Enter student name"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Roll Number</label>
+                        <input type="text"
+                               name="roll_no"
+                               placeholder="Enter roll number"
+                               required>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="primary-btn">
+                    + Register Student
+                </button>
+
+            </form>
+        </section>
+
+        <!-- Student List -->
+        <section class="table-section">
+
+            <div class="section-heading">
+                <div>
+                    <p class="welcome">STUDENT DATABASE</p>
+                    <h2>Registered Students</h2>
+                </div>
+
+                <span class="count-badge">
+                    {{ students|length }} Students
+                </span>
+            </div>
+
+            <!-- Search Bar -->
+            <form method="GET" action="{{ url_for('students') }}"
+                  class="search-form">
+
+                <input type="text"
+                       name="q"
+                       value="{{ search_query }}"
+                       placeholder="Search by name or roll number...">
+
+                <button type="submit" class="mark-btn">
+                    Search
+                </button>
+
+                {% if search_query %}
+                    <a href="{{ url_for('students') }}" class="view-link">
+                        Clear Search
+                    </a>
+                {% endif %}
+
+            </form>
+
+            <!-- Student Table -->
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Student Name</th>
+                            <th>Roll Number</th>
+                            <th>Present Days</th>
+                            <th>Attendance %</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for student in students %}
+
+                        <tr>
+                            <td>{{ student.id }}</td>
+
+                            <td>{{ student.name }}</td>
+
+                            <td>{{ student.roll_no }}</td>
+
+                            <td>{{ student.present_days }}</td>
+
+                            <td>
+                                <strong>
+                                    {{ student.attendance_percentage }}%
+                                </strong>
+                            </td>
+
+                            <td>
+                                {% if student.attendance_percentage >= 75 %}
+                                    <span class="present-badge">Good</span>
+                                {% elif total_sessions == 0 %}
+                                    <span class="count-badge">No Records</span>
+                                {% else %}
+                                    <span class="pending-badge">Low</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                {% if search_query %}
+                                    No matching students found.
+                                {% else %}
+                                    No students registered yet.
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="info-note">
+                Attendance percentage is calculated from recorded class days.
+            </p>
+
+        </section>
+
+        <footer>
+            SmartAttend © 2026 | Student Management System
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>
